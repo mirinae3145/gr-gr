@@ -21,6 +21,7 @@ Ordinary work assumes that [Setup](references/setup.md) is complete in every run
 Do not routinely recheck, inject, or repair these settings.
 Read Setup when the user asks to install, set up, repair, or confirm the setup of Graft, and follow it through the required configuration.
 If a prerequisite mismatch becomes evident during other work, report it once, mention that Setup covers the repair, and continue with ordinary source search.
+Handle effects a missing prerequisite already caused, such as a build's ignore-file write, by the guidance, repository conventions and practices of that environment.
 These prerequisites do not replace the authorization and runtime side-effect boundaries in this skill.
 
 ## Default workflow
