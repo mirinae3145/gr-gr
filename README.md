@@ -12,7 +12,7 @@ A normal local `graft build` can create a missing index when the request or gove
 Neither `graft init` nor `trail init` is part of this workflow.
 Existing summaries remain usable as generated context, but the skill does not write or regenerate semantic content by default.
 
-Complete the [Required global configuration](#required-global-configuration) before using the skill.
+Complete the [setup](#setup) before using the skill.
 Start with [SKILL.md](skills/gr-gr/SKILL.md), then load [Compatibility](skills/gr-gr/references/compatibility.md) and [Retrieval](skills/gr-gr/references/retrieval.md) when using Graft.
 
 An unavailable, unlisted, or incompatible runtime falls back to ordinary source search without automatic upgrades.
@@ -32,80 +32,12 @@ The skill's motivation is to avoid repository-local agent-file generation.
 Upstream supports direct builds and queries without initialization; this skill supplies external guidance and explicit boundaries for index creation and runtime side effects.
 See [Contributing](CONTRIBUTING.md) for how changes assess both upstream compatibility and the value of this separate strategy.
 
-## Required global configuration
+## Setup
 
-The user must complete this setup before using the skill and maintain it for every runtime used with the skill.
-The skill assumes these prerequisites are satisfied; it does not routinely inspect or repair them.
-Use an already available, reviewed `graft` CLI; do not run either init command.
-
-Set the following variables in the environment inherited by the agent and CLI, and by any explicitly enabled MCP server or Trail runtime:
-
-| Variable | Required value | Effect |
-| --- | --- | --- |
-| `GRAFT_NO_GITIGNORE` | `1` | Suppresses normal build-time `.gitignore` updates |
-| `GRAFT_NO_IGNORE` | `1` | Suppresses normal build-time `.ignore` updates |
-| `GRAFT_NO_SEED` | `1` | Disables cross-checkout/worktree index seeding |
-| `GRAFT_NO_TRAIL_SWITCH` | `1` | Prevents automatic brand migration from Graft to Trail |
-
-Exclude both `/graft/` and `/.trail/cache/` from Git while retaining `.trail/` learnings and shared hooks.
-The platform examples append to an existing `core.excludesFile`, or Git's default global ignore file when that setting is absent.
-
-These settings do not prevent directory migration, all existing wiring upkeep, or cloud activity.
-Some reviewed releases can still build a missing index on the first query.
-The skill retains the corresponding checks in [Compatibility](skills/gr-gr/references/compatibility.md) and [Retrieval](skills/gr-gr/references/retrieval.md).
-
-### Linux
-
-Add these exports to the environment used to launch the agent and CLI, for example `~/.profile` for a login shell.
-For WSL, configure the Linux environment where Graft runs; Windows user variables alone do not establish these prerequisites.
-
-```bash
-export GRAFT_NO_GITIGNORE=1
-export GRAFT_NO_IGNORE=1
-export GRAFT_NO_SEED=1
-export GRAFT_NO_TRAIL_SWITCH=1
-```
-
-Then run:
-
-```bash
-gr_gr_ignore=$(git config --global --path --get core.excludesFile)
-if [ -z "$gr_gr_ignore" ]; then
-    gr_gr_ignore="${XDG_CONFIG_HOME:-$HOME/.config}/git/ignore"
-fi
-mkdir -p "$(dirname "$gr_gr_ignore")"
-printf '\n/graft/\n/.trail/cache/\n' >> "$gr_gr_ignore"
-```
-
-### Windows
-
-Run the following in PowerShell to register the global ignore entries and persistent user environment variables:
-
-```powershell
-$grGrIgnore = git config --global --path --get core.excludesFile
-if (-not $grGrIgnore) {
-    $grGrConfig = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { "$HOME/.config" }
-    $grGrIgnore = Join-Path $grGrConfig "git/ignore"
-}
-New-Item -ItemType Directory -Force (Split-Path -Parent $grGrIgnore) | Out-Null
-Add-Content -Path $grGrIgnore -Value "`n/graft/`n/.trail/cache/"
-
-[Environment]::SetEnvironmentVariable("GRAFT_NO_GITIGNORE", "1", "User")
-[Environment]::SetEnvironmentVariable("GRAFT_NO_IGNORE", "1", "User")
-[Environment]::SetEnvironmentVariable("GRAFT_NO_SEED", "1", "User")
-[Environment]::SetEnvironmentVariable("GRAFT_NO_TRAIL_SWITCH", "1", "User")
-```
-
-### Verify the setup
-
-Complete these checks once after setup and after changing the runtime launcher or its environment:
-
-1. Restart the shell, agent launcher, and any explicitly enabled MCP server so they inherit the configured values.
-1. Confirm that all four variables equal `1` in each runtime's actual environment.
-   A shell profile or persistent Windows user value alone does not prove that an already running process inherited it.
-1. Confirm that the effective global Git ignore file contains `/graft/` and `/.trail/cache/`.
-
-These prerequisites do not authorize index creation, optional capabilities, API use, or configuration changes during ordinary retrieval.
+Graft is a separate upstream tool, and the skill bundles no part of it.
+Before using the skill, install a reviewed release of the `graft` CLI and set the required environment variables and global Git ignore entries.
+[Setup](skills/gr-gr/references/setup.md) gives the steps for Linux, WSL, and Windows, and an agent with the skill installed can carry them out when asked.
+Use the `graft` package directly; upstream's recommended `trail init` writes repository-local agent files that this skill avoids.
 
 ## AI assistance
 

@@ -14,7 +14,7 @@ For an unlisted, unknown, or prerelease runtime, report the limitation once and 
 Do not start an investigation or upgrade merely to enable retrieval during unrelated work.
 
 All listed versions support query-time structural refresh and native worktree seeding.
-The required environment disables seeding for the active [retrieval workflow](retrieval.md); each checkout uses its own index.
+The [required environment](setup.md#configure-the-runtime-environment) disables seeding for the active [retrieval workflow](retrieval.md); each checkout uses its own index.
 A missing index requires an authorized local build.
 Automatic refresh does not regenerate semantic summaries or Markdown cards.
 An incompatible result or storage layout overrides this compatibility statement: stop Graft use and report the mismatch.
