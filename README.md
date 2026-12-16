@@ -11,7 +11,7 @@ The active workflow works as follows:
 - **Retrieval**: It uses `graft ask`, `grep`, `skeleton`, `callers`, and `map`, with query-time structural refresh of the target checkout's own index.
 - **Isolation**: Cross-checkout/worktree seeding is disabled with `GRAFT_NO_SEED=1`; another checkout's graph is not copied or used as a substitute.
 - **Index creation**: A normal local `graft build` can create a missing index when the request or governing instructions authorize it.
-  Neither `graft init` nor `trail init` is part of this workflow.
+- **No initialization**: Neither `graft init` nor `trail init` is part of this workflow.
 - **Summaries**: Existing summaries remain usable as generated context, but the skill does not write or regenerate semantic content by default.
 
 Complete the [setup](#setup) before using the skill.
@@ -28,7 +28,8 @@ Their activation has these limits:
 
 - **Explicit request**: Only an explicit request to use or review a named capability opens that guidance; installed tools, credentials, and existing summaries do not activate it.
 - **Separate scope**: Reviewing a capability does not authorize execution, and requesting one does not activate the others.
-- **Skill behavior only**: The inactivity changes the skill's behavior, not installed programs or connected MCP server configuration.
+
+These rules change the skill's behavior, not installed programs or connected MCP server configuration.
 
 ## Development background
 

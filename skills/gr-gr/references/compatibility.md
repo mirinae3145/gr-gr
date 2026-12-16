@@ -13,14 +13,14 @@ The table lists the exact releases supported by the active CLI workflow.
 For an unlisted, unknown, or prerelease runtime, report the limitation once and use ordinary source search or an already available Graft CLI listed here.
 Do not start an investigation or upgrade merely to enable retrieval during unrelated work.
 
-These statements hold for every listed release:
+The active workflow relies on these points:
 
 - **Refresh and seeding**: All listed versions support query-time structural refresh and native worktree seeding.
   The [required environment](setup.md#configure-the-runtime-environment) disables seeding for the active [retrieval workflow](retrieval.md); each checkout uses its own index.
 - **Missing index**: A missing index requires an authorized local build.
 - **Summaries**: Automatic refresh does not regenerate semantic summaries or Markdown cards.
 
-An incompatible result or storage layout overrides this compatibility statement: stop Graft use and report the mismatch.
+An incompatible result or storage layout overrides the compatibility listed here: stop Graft use and report the mismatch.
 
 The v0.30.1 review used the [published Graft package](https://www.npmjs.com/package/@nanonets/graft/v/0.30.1) on Linux with Node 24 and a TypeScript fixture.
 It covered direct builds, all five retrieval commands, incoming and outgoing calls, structural refresh, first-query builds, and directory migration.
@@ -41,7 +41,7 @@ It covered direct builds, all five retrieval commands, incoming and outgoing cal
 - **Directory migration**: An existing `.trail/cache/`, `.trail/learnings/`, or Trail hook wiring can select `.trail/cache/` instead of `graft/`, even through the Graft CLI.
   Default path resolution can move an existing `graft/` map and write `.trail/.gitignore`; neither the brand opt-out nor build ignore-file flags prevent that migration.
   `--no-refresh` does not prevent directory migration either.
-- **Directory scope**: When that migration is outside the requested scope, fall back to source reading without invoking default path resolution.
+- **Migration fallback and overrides**: When that migration is outside the requested scope, fall back to source reading without invoking default path resolution.
   An explicit runtime directory override must remain consistent across queries and builds; do not switch between graphs merely because one exists.
 - **First-query builds**: For releases that can start a background build, check index presence and build authorization before querying.
   Follow the [index access procedure](retrieval.md#access-or-create-an-authorized-index).

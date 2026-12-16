@@ -43,7 +43,7 @@ In v0.20.0/v0.21.0/v0.21.1, push behaves as follows:
 
 - Interactive push in an unwired repository can invoke init, including graph creation, agent configuration, hooks, and global settings.
 - Non-interactive push can still upload without initializing.
-- Push can send instruction files and recent pull-request discussions before the full digest, and may use compressed/chunked uploads; neither behavior changes the opt-in requirement.
+- On v0.21.0/v0.21.1, push can also send instruction files and recent pull-request discussions before the full digest, and may use compressed/chunked uploads; neither behavior changes the opt-in requirement.
 
 Do not use either command spelling to bypass the initialization prohibition.
 The init flag names in the table describe compatibility, not permission to invoke init.

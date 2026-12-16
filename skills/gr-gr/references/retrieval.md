@@ -32,9 +32,9 @@ Cross-checkout seeding is disabled even when the main checkout has a usable grap
 - **Summaries**: Automatic refresh is structural only; it does not regenerate stale semantic summaries or update Markdown cards.
   Semantic enrichment is inactive in the default workflow.
   Treat stale summaries as unverified context and check the current source before relying on them.
-- **Refresh restrictions**: Respect `--no-refresh`, `GRAFT_NO_REFRESH`, and filesystem-write restrictions; do not bypass a refresh restriction with a manual build.
+- **Restrictions and new builds**: Respect `--no-refresh`, `GRAFT_NO_REFRESH`, and filesystem-write restrictions; do not bypass a refresh restriction with a manual build.
   An authorized new local build with seeding disabled is allowed; copying or seeding another checkout's graph is not.
-- **Failed refresh**: Graft can answer from the old graph when refresh fails or a rebuild remains busy.
+- **Unconfirmed freshness**: Graft can answer from the old graph when refresh fails or a rebuild remains busy.
   A successful query alone therefore does not guarantee freshness.
   If Graft is unavailable or reports a skipped/failed refresh, report the limitation and use ordinary source search until freshness is restored.
   Retry a busy operation after the competing writer finishes.
@@ -61,7 +61,7 @@ Do not repeatedly rephrase an unsuccessful `ask`; switch to exhaustive search, s
 
 ## Check each command's options
 
-`--in <scope>/` narrows results to a repo-relative path prefix, and only some commands accept it:
+Use `--in <scope>/` only with the commands that accept it, to narrow results to a repo-relative path prefix:
 
 | Command | `--in <scope>/` | Instead |
 | --- | --- | --- |
