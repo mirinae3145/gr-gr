@@ -19,7 +19,7 @@ Ordinary work assumes that [Setup](references/setup.md) is complete in every run
 - **Git ignore**: The global Git ignore excludes `/graft/` and `/.trail/cache/`.
 
 Do not routinely recheck, inject, or repair these settings.
-Read Setup when the user asks to install, set up, or repair Graft, and follow it through the required configuration.
+Read Setup when the user asks to install, set up, repair, or confirm the setup of Graft, and follow it through the required configuration.
 If a prerequisite mismatch becomes evident during other work, report it once, mention that Setup covers the repair, and continue with ordinary source search.
 These prerequisites do not replace the authorization and runtime side-effect boundaries in this skill.
 
