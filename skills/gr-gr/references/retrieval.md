@@ -10,9 +10,9 @@ Before retrieval, establish the checkout's index and permission to create it:
 
 1. First check the [directory migration boundary](compatibility.md#side-effects-under-the-graft-name); even path resolution can move the map and update `.trail/.gitignore`.
 1. If [Compatibility](compatibility.md) lists the release as capable of a first-query build, inspect the filesystem before querying for `<map-dir>/.graph/wiring.json` without invoking Graft's path resolver or a query.
-   Use the existing directory override when configured; otherwise determine whether `graft/` or `.trail/cache/` applies under the directory migration boundary.
-   If the effective path is unclear or would require an unrequested migration, use ordinary source reading.
-   If the graph is missing, apply the build-authorization rule before any query; do not let retrieval start the first build.
+   - Use the existing directory override when configured; otherwise determine whether `graft/` or `.trail/cache/` applies under the directory migration boundary.
+   - If the effective path is unclear or would require an unrequested migration, use ordinary source reading.
+   - If the graph is missing, apply the build-authorization rule before any query; do not let retrieval start the first build.
 1. If the filesystem check or retrieval reports no graph, check the index-creation authorization defined in [Shared boundaries](../SKILL.md#shared-boundaries).
    When authorized for this repository, run one normal `graft build <repo-root>` with a reviewed CLI runtime, then retry the needed retrieval.
 
@@ -27,19 +27,18 @@ Cross-checkout seeding is disabled even when the main checkout has a usable grap
 
 ## Keep the index fresh
 
-After an index is available, let the next retrieval handle source edits and branch changes.
-Do not add a session-start build, branch/HEAD bookkeeping, or a build before each query.
-Automatic refresh is structural only; it does not regenerate stale semantic summaries or update Markdown cards.
-Semantic enrichment is inactive in the default workflow.
-Treat stale summaries as unverified context and check the current source before relying on them.
-
-Respect `--no-refresh`, `GRAFT_NO_REFRESH`, and filesystem-write restrictions; do not bypass a refresh restriction with a manual build.
-An authorized new local build with seeding disabled is allowed; copying or seeding another checkout's graph is not.
-Graft can answer from the old graph when refresh fails or a rebuild remains busy, so a successful query alone does not guarantee freshness.
-If Graft is unavailable or reports a skipped/failed refresh, report the limitation and use ordinary source search until freshness is restored.
-Retry a busy operation after the competing writer finishes.
-
-Do not overlap retrieval that may refresh with a build or another graph writer in the same checkout.
+- **Source changes**: After an index is available, let the next retrieval handle source edits and branch changes.
+  Do not add a session-start build, branch/HEAD bookkeeping, or a build before each query.
+- **Summaries**: Automatic refresh is structural only; it does not regenerate stale semantic summaries or update Markdown cards.
+  Semantic enrichment is inactive in the default workflow.
+  Treat stale summaries as unverified context and check the current source before relying on them.
+- **Refresh restrictions**: Respect `--no-refresh`, `GRAFT_NO_REFRESH`, and filesystem-write restrictions; do not bypass a refresh restriction with a manual build.
+  An authorized new local build with seeding disabled is allowed; copying or seeding another checkout's graph is not.
+- **Failed refresh**: Graft can answer from the old graph when refresh fails or a rebuild remains busy.
+  A successful query alone therefore does not guarantee freshness.
+  If Graft is unavailable or reports a skipped/failed refresh, report the limitation and use ordinary source search until freshness is restored.
+  Retry a busy operation after the competing writer finishes.
+- **Concurrent writers**: Do not overlap retrieval that may refresh with a build or another graph writer in the same checkout.
 
 ## Choose context economically
 
@@ -62,22 +61,26 @@ Do not repeatedly rephrase an unsuccessful `ask`; switch to exhaustive search, s
 
 ## Check each command's options
 
-Use `--in <scope>/` only with `graft ask`, `graft grep`, or `graft callers` to narrow results to a repo-relative path prefix.
-`graft map` does not support `--in`: run `graft map [repo-root]` for an overview of the existing index.
-Its optional repository-root argument is not a path-prefix filter.
-`graft skeleton` does not support `--in`: pass the repo-relative file path as `<file>` instead.
+`--in <scope>/` narrows results to a repo-relative path prefix, and only some commands accept it:
+
+| Command | `--in <scope>/` | Instead |
+| --- | --- | --- |
+| `graft ask`, `graft grep`, `graft callers` | Supported | &mdash; |
+| `graft map` | Not supported | Run `graft map [repo-root]` for an overview of the existing index; the optional repository-root argument is not a path-prefix filter |
+| `graft skeleton` | Not supported | Pass the repo-relative file path as `<file>` |
+
 Do not assume options are shared across subcommands; check `graft <command> --help` when unsure.
 
 ## Interpret results and fall back
 
-Use `--full` or read the referenced source range when a compact excerpt is insufficient; do not reopen a whole file merely to recover code already returned.
-Ranked retrieval is not exhaustive, and graph edges are derived evidence rather than proof of runtime dispatch.
-A `basic parsing only` warning means a language fell back from native parsing; do not infer complete or precise call coverage from a successful build.
-Resolve declaration/implementation duplicates by path, node ID, and source span, not by name alone.
-
-A zero-hit text response from `grep` can name Git-ignored code that was not searched.
-Use ordinary source search in relevant omitted paths; do not change ignore rules or expand the index just to follow that diagnostic.
-For files outside the index or an unavailable Graft executable, continue with ordinary file search and source reading.
+- **Excerpts**: Use `--full` or read the referenced source range when a compact excerpt is insufficient.
+  Do not reopen a whole file merely to recover code already returned.
+- **Coverage**: Ranked retrieval is not exhaustive, and graph edges are derived evidence rather than proof of runtime dispatch.
+- **Parser fallback**: A `basic parsing only` warning means a language fell back from native parsing; do not infer complete or precise call coverage from a successful build.
+- **Duplicates**: Resolve declaration/implementation duplicates by path, node ID, and source span, not by name alone.
+- **Ignored paths**: A zero-hit text response from `grep` can name Git-ignored code that was not searched.
+  Use ordinary source search in relevant omitted paths; do not change ignore rules or expand the index just to follow that diagnostic.
+- **Fallback**: For files outside the index or an unavailable Graft executable, continue with ordinary file search and source reading.
 
 ## Check the affected neighborhood
 

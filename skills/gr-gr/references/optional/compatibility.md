@@ -2,6 +2,7 @@
 
 Read only after an explicit request to use or review an optional capability, following [Optional capabilities](README.md).
 This document preserves the detailed compatibility review and historical evidence; it does not activate any workflow.
+
 Use the matching row below and load the task guidance it names; do not load enrichment instructions for a retrieval-only task.
 These are exact reviewed releases, not an inferred continuous version range or a guarantee for every newer release.
 
@@ -21,6 +22,7 @@ These are exact reviewed releases, not an inferred continuous version range or a
 
 An unreviewed runtime does not stop the user's development task or authorize an upgrade.
 Do not start a compatibility investigation during ordinary code work merely to enable Graft.
+
 When reviewing another version is part of the user's task, extend this table using source and test evidence.
 If CLI and MCP use different reviewed releases, apply each runtime's row to its own operations.
 An incompatible result or storage layout overrides the table: stop Graft use and report the mismatch.
@@ -37,9 +39,12 @@ On v0.18.0/v0.19.0 the upload, connection, and rule-pull commands are `graft bra
 All require explicit user opt-in to their side effects under the shared skill policy.
 Pull fetches rules and rewrites agent instruction files; upload and connection are not ordinary retrieval operations.
 
-In v0.20.0/v0.21.0/v0.21.1, interactive push in an unwired repository can invoke init, including graph creation, agent configuration, hooks, and global settings.
-Non-interactive push can still upload without initializing.
-Push can send instruction files and recent pull-request discussions before the full digest, and may use compressed/chunked uploads; neither behavior changes the opt-in requirement.
+In v0.20.0/v0.21.0/v0.21.1, push behaves as follows:
+
+- Interactive push in an unwired repository can invoke init, including graph creation, agent configuration, hooks, and global settings.
+- Non-interactive push can still upload without initializing.
+- Push can send instruction files and recent pull-request discussions before the full digest, and may use compressed/chunked uploads; neither behavior changes the opt-in requirement.
+
 Do not use either command spelling to bypass the initialization prohibition.
 The init flag names in the table describe compatibility, not permission to invoke init.
 
@@ -51,6 +56,7 @@ On v0.21.0/v0.21.1, pull additionally applies changes accepted in Trail to agent
 
 The project is now [Trail-code](https://github.com/trailhq/Trail-Code#coming-from-graft).
 The published `@nanonets/graft` package provides `graft`, and `@trailhq/trail-code` provides `trail`; both v0.22.0 packages ship the code map.
+
 Keep the existing verified executable; a new product name does not require installing the other package, changing MCP configuration, or renaming this skill.
 The graph remains in `graft/.graph/wiring.json`; `.trail/` stores learnings, not the symbol graph or its summaries.
 
@@ -63,7 +69,9 @@ The graph remains in `graft/.graph/wiring.json`; `.trail/` stores learnings, not
 
 For an indexed repository, a `graft mcp` server advertises the six `graft_*` tools; a `trail mcp` server advertises their six `trail_*` counterparts.
 Both accept both sets of tool names, but call the connected server's advertised tool when available and verify that server's own name and version.
+
 Do not substitute `trail check` for `graft check`, or use historical `graft trail`/`graft brain` push/pull/connect instructions on v0.22.0: those command groups are absent.
+
 Search results can include local learnings through the shared engine, even under the `graft` name; interpret them using [Retrieval](retrieval.md#interpret-attached-learnings).
 
 ### Wiring and side effects
@@ -109,7 +117,7 @@ The graph is `.graph/wiring.json` beneath the active map directory.
 - **Directory resolution**: Resolving the default map directory can rename an existing `graft/` map to `.trail/cache/` and add `cache/` to `.trail/.gitignore`.
   This can happen even during retrieval or a freshness check.
   `GRAFT_NO_TRAIL_SWITCH=1` blocks the brand-switch decision, not this directory migration; the ignore-file build flags do not disable migration either.
-  When those moves or writes are outside the authorized scope, use ordinary source reading instead of invoking default directory resolution.
+- **Out-of-scope migration**: When those moves or writes are outside the authorized scope, use ordinary source reading instead of invoking default directory resolution.
   Do not manually move the map to repair retrieval.
 - **Graph preservation**: The native migration protects a Git-tracked `graft/INDEX.md`, but still selects the new directory.
   A failed or skipped move does not prove the old graph is active.

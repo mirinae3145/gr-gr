@@ -6,11 +6,13 @@ Use it for implementation understanding, symbol or call relationships, and behav
 
 ## Default workflow
 
-The active workflow uses `graft ask`, `grep`, `skeleton`, `callers`, and `map`, with query-time structural refresh of the target checkout's own index.
-Cross-checkout/worktree seeding is disabled with `GRAFT_NO_SEED=1`; another checkout's graph is not copied or used as a substitute.
-A normal local `graft build` can create a missing index when the request or governing instructions authorize it.
-Neither `graft init` nor `trail init` is part of this workflow.
-Existing summaries remain usable as generated context, but the skill does not write or regenerate semantic content by default.
+The active workflow works as follows:
+
+- **Retrieval**: It uses `graft ask`, `grep`, `skeleton`, `callers`, and `map`, with query-time structural refresh of the target checkout's own index.
+- **Isolation**: Cross-checkout/worktree seeding is disabled with `GRAFT_NO_SEED=1`; another checkout's graph is not copied or used as a substitute.
+- **Index creation**: A normal local `graft build` can create a missing index when the request or governing instructions authorize it.
+  Neither `graft init` nor `trail init` is part of this workflow.
+- **Summaries**: Existing summaries remain usable as generated context, but the skill does not write or regenerate semantic content by default.
 
 Complete the [setup](#setup) before using the skill.
 Start with [SKILL.md](skills/gr-gr/SKILL.md), then load [Compatibility](skills/gr-gr/references/compatibility.md) and [Retrieval](skills/gr-gr/references/retrieval.md) when using Graft.
@@ -22,9 +24,11 @@ Modern Graft shares implementation with Trail, so the compatibility guidance ret
 
 Native `build --deep`, MCP, and Trail use are inactive by default.
 Their procedures, setup example, and detailed compatibility evidence are preserved together in [Optional capabilities](skills/gr-gr/references/optional/README.md).
-Only an explicit request to use or review a named capability opens that guidance; installed tools, credentials, and existing summaries do not activate it.
-Reviewing a capability does not authorize execution, and requesting one does not activate the others.
-This changes the skill's behavior, not installed programs or connected MCP server configuration.
+Their activation has these limits:
+
+- **Explicit request**: Only an explicit request to use or review a named capability opens that guidance; installed tools, credentials, and existing summaries do not activate it.
+- **Separate scope**: Reviewing a capability does not authorize execution, and requesting one does not activate the others.
+- **Skill behavior only**: The inactivity changes the skill's behavior, not installed programs or connected MCP server configuration.
 
 ## Development background
 
