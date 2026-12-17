@@ -3,6 +3,7 @@
 Read only after explicit activation through [Optional capabilities](README.md).
 First select a reviewed runtime via [Compatibility](compatibility.md), then follow [Retrieval](../retrieval.md) to access the target checkout's graph before a deep build.
 If retrieval is already complete and the source and checkout are unchanged, reuse it.
+
 The examples retain `graft`; a reviewed `trail` runtime can use the corresponding code-map commands under [Compatibility](compatibility.md#trail-code-v0220).
 On v0.22.0/v0.23.0, learnings in `.trail/learnings/` or the personal Trail home are separate from symbol summaries; do not use `trail note`, `trail learn`, or skill folding as an enrichment substitute.
 
@@ -39,5 +40,6 @@ graft build --deep
 
 A deep pass is a native enrichment operation, not a mandatory step after every source edit.
 Let retrieval handle ordinary structural freshness; reserve explicit normal builds for authorized missing-index creation under [Retrieval](../retrieval.md) or when current Markdown projections are actually needed.
+
 Respect native caching and failure reporting; do not clear ready summaries or replace the provider merely to force recomputation.
 Do not infer discounted Batch API pricing from the `--deep` flag.
