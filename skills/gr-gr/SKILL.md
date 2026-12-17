@@ -1,6 +1,6 @@
 ---
 name: gr-gr
-description: "Retrieve code context through the Graft CLI. Use before reading, changing, debugging, or reviewing existing code in a repository, including locating definitions, callers, and call paths, tracing behavior, or judging a change's impact. Also use to install, set up, or repair the Graft CLI and its required environment for this skill. Work that needs no implementation understanding, such as editing prose, records, or configuration, may use ordinary file search. Stop Graft use and report incompatible output or storage."
+description: "Retrieve code context through the Graft CLI. Use before reading, changing, debugging, or reviewing existing code in a repository, including locating definitions, callers, and call paths, tracing behavior, or judging a change's impact. Also use to install, update, set up, repair, or verify the Graft CLI and its required environment for this skill, including confirmation after a restart. Work that needs no implementation understanding, such as editing prose, records, or configuration, may use ordinary file search. Stop Graft use and report incompatible output or storage."
 ---
 
 # Grasp Graft
@@ -19,7 +19,10 @@ Ordinary work assumes that [Setup](references/setup.md) is complete in every run
 - **Git ignore**: The global Git ignore excludes `/graft/` and `/.trail/cache/`.
 
 Do not routinely recheck, inject, or repair these settings.
-Read Setup when the user asks to install, set up, repair, or confirm the setup of Graft, and follow it through the required configuration.
+For an explicit installation, update, setup, or repair request, follow Setup within the requested scope.
+For confirmation or verification, go directly to [Verify the setup](references/setup.md#verify-the-setup) and report the result without changing the installation or settings.
+After changing the launch environment, defer retrieval until the restarted runtime passes verification.
+
 If a prerequisite mismatch becomes evident during other work, report it once, mention that Setup covers the repair, and continue with ordinary source search.
 Handle effects a missing prerequisite already caused, such as a build's ignore-file write, by the guidance, repository conventions and practices of that environment.
 These prerequisites do not replace the authorization and runtime side-effect boundaries in this skill.

@@ -1,7 +1,7 @@
 # Graft setup
 
-This reference installs and configures the Graft CLI that the skill's workflows rely on.
-Read it when the user asks to install, set up, repair, or confirm the setup of Graft for this skill.
+This reference covers installation, configuration, and verification of the Graft CLI for this skill.
+Read it on an explicit request to install, update, set up, repair, or verify Graft.
 Ordinary work assumes this setup is complete and does not read it.
 
 ## Graft as an upstream tool
@@ -13,43 +13,60 @@ Graft is installed and updated separately from the skill, and the skill supports
 
 Upstream's recommended setup installs `@trailhq/trail-code` and runs `trail init`.
 That initialization writes agent instructions, skills, hooks, and MCP configuration into repositories and user settings, which this skill exists to avoid.
-The skill therefore uses the `graft` command directly and never initializes a repository.
-The required configuration below suppresses the repository writes that normal builds would otherwise make.
+The skill uses the `graft` command directly without running either tool's initialization command.
+The required configuration suppresses normal build-time updates to `.gitignore` and `.ignore`.
 The runtime checks in Compatibility handle the side effects it does not prevent.
 
 ## Scope of setup
 
-Setup follows these rules:
+Every runtime that uses Graft needs a working setup.
+Limit checks and changes to the environments the user requested.
+Treat WSL and native Windows separately.
+For each target, follow the row that matches the request.
 
-- **Request**: Set up only on an explicit request to install, set up, repair, or confirm the setup of Graft.
-  A missing runtime or a prerequisite mismatch found during other work is reported, not repaired.
-- **Completeness**: An installation request covers the required configuration as well, since the skill relies on it.
-  Carry out every step below, or tell the user which steps remain and why.
-- **Every runtime**: Repeat the setup in each environment where an agent runs Graft, such as both WSL and native Windows.
-- **User-level changes**: The steps change user-level state: the global npm packages, the shell profile or Windows user environment, and the global Git ignore file.
-  Add what is missing, and correct a required value that differs after telling the user its current value.
-  Preserve all other content and an existing `core.excludesFile` setting.
-- **Same session**: Do not use Graft in the session that ran the setup, since its process lacks the new environment.
-  Continue with ordinary source search until a restarted runtime has been confirmed.
-- **Excluded operations**: Do not run `graft init` or `trail init`, and do not install the `trail` package as part of this setup.
-  Do not update through `graft upgrade`, which also installs the `trail` command; update by installing another listed release with npm.
-- **Optional capabilities**: Setup does not configure MCP servers, API providers, or Trail, and it does not activate any optional capability.
+| Request | Action |
+| --- | --- |
+| Confirm or verify, including after a restart | Follow only [Verify the setup](#verify-the-setup) and report gaps without installing, repairing, or restarting anything. |
+| Install or set up | Ensure a listed CLI is available, complete the required configuration, and verify the setup. |
+| Repair | Verify first, fix only confirmed problems within scope, and recheck the affected settings. |
+| Update | Install and verify the requested listed release or the newest listed release, and report unrelated configuration gaps. |
+| Other work | Report an evident mismatch once and continue with ordinary source search. |
+
+For changes, observe these limits:
+
+- **User settings**: Change only the user's own installation, launch environment, and global Git ignore file as needed.
+  Before correcting a differing variable, tell the user its current value.
+  Preserve other content and the existing `core.excludesFile` setting.
+- **Restart**: If you change the launch environment, use ordinary source search until the affected processes restart and pass verification.
+  The version check is still part of setup.
+- **Excluded operations**: Never run `graft init` or `trail init`.
+  Do not install Trail or use `graft upgrade`, which also installs the `trail` command.
+  Leave MCP servers, API providers, and optional capabilities unchanged.
+- **Completion**: Report what changed, what was verified, and any steps still pending and why.
 
 ## Install a reviewed release
 
-Install the CLI in each environment where an agent runs it; under WSL, that is the Linux environment.
+If the target runtime has a CLI, check `graft --version` against [Compatibility](compatibility.md).
+If a listed version works, skip installation unless the user requests a different version or an update.
+Change an installed version only on an explicit install or update request.
+If a repair requires a version change, report it and leave that step pending.
 
-1. Choose a release from the table in [Compatibility](compatibility.md), the newest one unless the user names another listed release.
-   If the user names an unlisted release, report that it is unreviewed instead of installing it.
+When installation is needed and in scope, follow these steps:
+
+1. Choose the newest listed release unless the user names another listed release.
+   If the user names an unlisted release, stop the installation and report that it is unreviewed.
+1. Check that `node` and `npm` belong to the target runtime and that `npm prefix -g` points to a user-managed installation.
+   If either tool is missing or the prefix is shared or uncertain, stop the installation and report the blocker.
+   Leave the prefix and system packages unchanged.
 1. Check that Node.js satisfies the release's `engines` requirement, shown by `npm view @nanonets/graft@<version> engines`.
-   If Node.js is missing or too old, report it; installing or replacing Node.js is a separate decision for the user.
+   If Node.js is incompatible, stop the installation and leave replacement to the user.
 1. Install the release:
 
    ```sh
    npm install -g @nanonets/graft@<version>
    ```
 
-   If npm reports a permission error, do not retry with `sudo`; report it, since changing npm's global prefix is a separate decision.
+   Report permission errors without retrying with `sudo`.
 1. Confirm that `graft --version` prints the chosen release.
    If another `graft` earlier on `PATH`, such as one from a different install method, shadows the new one, report it instead of removing it.
 
@@ -65,7 +82,7 @@ Set the following variables in the environment inherited by the agent and CLI, a
 | `GRAFT_NO_TRAIL_SWITCH` | `1` | Prevents automatic brand migration from Graft to Trail |
 
 Exclude both `/graft/` and `/.trail/cache/` from Git while retaining `.trail/` learnings and shared hooks.
-The platform examples append to an existing `core.excludesFile`, or Git's default global ignore file when that setting is absent.
+Follow [Global Git ignore](#global-git-ignore) for either platform.
 
 These settings do not prevent directory migration, all existing wiring upkeep, or cloud activity.
 Some reviewed releases can still build a missing index on the first query.
@@ -85,52 +102,101 @@ export GRAFT_NO_SEED=1
 export GRAFT_NO_TRAIL_SWITCH=1
 ```
 
-Then add the ignore entries that are missing:
-
-```bash
-gr_gr_ignore=$(git config --global --path --get core.excludesFile)
-if [ -z "$gr_gr_ignore" ]; then
-    gr_gr_ignore="${XDG_CONFIG_HOME:-$HOME/.config}/git/ignore"
-fi
-mkdir -p "$(dirname "$gr_gr_ignore")"
-for entry in /graft/ /.trail/cache/; do
-    grep -qxF "$entry" "$gr_gr_ignore" 2>/dev/null || printf '\n%s\n' "$entry" >> "$gr_gr_ignore"
-done
-```
-
 ### Windows
 
-Run the following in PowerShell to add the missing global ignore entries and set persistent user environment variables.
-The variable lines set the value whether or not one exists, so tell the user about a differing existing value first.
+In PowerShell, check each persistent value with `[Environment]::GetEnvironmentVariable($name, "User")`.
+Run only the lines needed to add missing values or correct differences already reported to the user.
 
 ```powershell
-$grGrIgnore = git config --global --path --get core.excludesFile
-if (-not $grGrIgnore) {
-    $grGrConfig = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { "$HOME/.config" }
-    $grGrIgnore = Join-Path $grGrConfig "git/ignore"
-}
-New-Item -ItemType Directory -Force (Split-Path -Parent $grGrIgnore) | Out-Null
-$grGrExisting = if (Test-Path $grGrIgnore) { @(Get-Content $grGrIgnore) } else { @() }
-foreach ($entry in '/graft/', '/.trail/cache/') {
-    if ($grGrExisting -notcontains $entry) { Add-Content -Path $grGrIgnore -Value "`n$entry" }
-}
-
 [Environment]::SetEnvironmentVariable("GRAFT_NO_GITIGNORE", "1", "User")
 [Environment]::SetEnvironmentVariable("GRAFT_NO_IGNORE", "1", "User")
 [Environment]::SetEnvironmentVariable("GRAFT_NO_SEED", "1", "User")
 [Environment]::SetEnvironmentVariable("GRAFT_NO_TRAIL_SWITCH", "1", "User")
 ```
 
+### Global Git ignore
+
+Before writing, identify the user's ignore file and check the [effective rules](#check-the-effective-rules).
+If both cache paths are already ignored and shared files remain visible, leave the file alone.
+
+1. Run `git config --global --includes --path --get core.excludesFile` in the target runtime.
+   On success, use the returned path.
+   Only exit status 1 with no output or diagnostic means the setting is absent.
+   Report other failures and stop this step.
+1. When absent, use `$XDG_CONFIG_HOME/git/ignore` or, if that variable is unset or empty, `$HOME/.config/git/ignore`.
+   On Windows use `$env:XDG_CONFIG_HOME` for the first base.
+1. Check that the absolute path, including any symlink targets, identifies the user's global ignore file outside project checkouts.
+   If the path is relative, empty, shared, or ambiguous, report it and skip the write.
+   If conditional includes or other overrides make the effective file uncertain, report the discrepancy and skip the write.
+1. Inspect existing rules before adding entries.
+   If an exception re-includes a cache or a broader rule hides shared files, report the conflict and skip the write.
+   Otherwise assign the checked path to `gr_gr_ignore` in Bash or `$grGrIgnore` in PowerShell and use the corresponding example.
+
+In Bash, accept both LF and CRLF when looking for existing entries:
+
+```bash
+(
+    set -e
+    [[ ${gr_gr_ignore-} == /* ]] || exit 1
+    mkdir -p -- "$(dirname -- "$gr_gr_ignore")"
+    for entry in /graft/ /.trail/cache/; do
+        if [[ -e $gr_gr_ignore ]]; then
+            grep -Fx -e "$entry" -e "$entry"$'\r' -- "$gr_gr_ignore" >/dev/null && continue
+            [[ $? == 1 ]] || exit 1
+        fi
+        printf '\n%s\n' "$entry" >> "$gr_gr_ignore"
+    done
+)
+```
+
+In PowerShell, use literal paths and case-sensitive comparisons:
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    if (!$grGrIgnore -or $grGrIgnore -notmatch '^(?:[A-Za-z]:[\\/]|\\\\[^\\]+\\[^\\]+\\)') { throw 'Expected an absolute path' }
+    [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($grGrIgnore)) | Out-Null
+    $existing = if (Test-Path -LiteralPath $grGrIgnore) { Get-Content -LiteralPath $grGrIgnore }
+    foreach ($entry in '/graft/', '/.trail/cache/') {
+        if ($existing -cnotcontains $entry) { Add-Content -LiteralPath $grGrIgnore -Value "`n$entry" }
+    }
+}
+```
+
+### Check the effective rules
+
+Use a disposable empty Git repository outside project checkouts in the target runtime.
+Create it with `git init -q <temporary-directory>` and discard it after the check.
+Do not change any project files or Git settings.
+Run `git -C <temporary-directory> check-ignore -q --no-index -- <path>` separately for each probe.
+
+| Probe path | Expected exit status |
+| --- | --- |
+| `graft/probe` | 0 (ignored) |
+| `.trail/cache/probe` | 0 (ignored) |
+| `.trail/learnings/probe` | 1 (visible) |
+| `.trail/hook.cjs` | 1 (visible) |
+
+For unexpected results, replace `-q` with `-v` to identify any matching rule.
+Inspect parent directories and later negations as well.
+Report conflicts, command failures, and any unmet expectations after setup as incomplete verification.
+
 ### Verify the setup
 
-Complete these checks once after setup and after changing the runtime launcher or its environment:
+Verification is read-only for the installation, settings, and project.
+Run it on request, after setup, and after a change to the launcher or its environment.
+Check each requested runtime independently.
 
-1. Confirm that the effective global Git ignore file contains `/graft/` and `/.trail/cache/`.
-1. Restart the shell, agent launcher, and any explicitly enabled MCP server so they inherit the configured values.
-   An agent cannot restart its own process, so it tells the user which processes to restart and that the next check remains.
-1. In each restarted runtime, confirm that all four variables equal `1` in the actual environment, for example with `env | grep '^GRAFT_NO_'` or `Get-ChildItem Env:GRAFT_NO_*`.
-   For an MCP server, check the environment that its launcher passes to it.
-   A shell profile or persistent Windows user value alone does not prove that an already running process inherited it.
-   The user confirms this, or asks an agent in the restarted runtime to confirm the setup.
+1. Confirm that `graft --version` resolves to a [listed release](compatibility.md) in the target runtime.
+   Check the requested version when specified.
+1. [Check the effective rules](#check-the-effective-rules) for that runtime.
+1. If a launch environment change is pending, tell the user which shell, agent launcher, or explicitly enabled MCP server needs restarting.
+   Defer the final check until the user performs it or requests verification in the restarted runtime.
+1. Confirm that all four [required variables](#configure-the-runtime-environment) equal `1` in the actual runtime.
+   Use `env | grep '^GRAFT_NO_'` or `Get-ChildItem Env:GRAFT_NO_*` there.
+   For an MCP server, check the environment its launcher passes to it.
+   A shell profile or persistent Windows user value alone cannot establish inheritance.
 
-These prerequisites do not authorize index creation, optional capabilities, API use, or configuration changes during ordinary retrieval.
+Report missing or unverified prerequisites and use ordinary source search while any remain.
+Once verification succeeds, the current runtime can use the default workflow without another restart.
+Verification does not authorize index creation, optional capabilities, API use, or configuration changes.

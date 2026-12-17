@@ -25,7 +25,8 @@ If the strategic comparison is incomplete, state that limit rather than treating
 ## Environment assumptions
 
 The skill's [Setup](skills/gr-gr/references/setup.md) reference defines the required installation and configuration for both active and optional workflows.
-Agents carry it out on request, and ordinary work assumes it without rechecking.
+Keep verification read-only and limit changes to the requested operation and runtimes.
+Ordinary work assumes the setup without rechecking it.
 
 Keep the skill's environment assumptions consistent with that setup, without duplicating its installation or verification procedure elsewhere.
 When the releases listed in Compatibility change, check that the installation step still selects a listed release.

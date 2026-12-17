@@ -41,9 +41,11 @@ See [Contributing](CONTRIBUTING.md) for how changes assess both upstream compati
 
 Graft is a separate upstream tool, and the skill bundles no part of it.
 Before using the skill, install a reviewed release of the `graft` CLI and set the required environment variables and global Git ignore entries.
-Do so in every runtime that uses the skill; the installation needs Node.js and npm.
+Each runtime needs its own working setup, including WSL and native Windows when both are used.
+For this installation procedure, use Node.js and npm with a global prefix managed by the current user.
 
-[Setup](skills/gr-gr/references/setup.md) gives the steps for Linux, WSL, and Windows, and an agent with the skill installed can carry them out when asked.
+[Setup](skills/gr-gr/references/setup.md) gives the steps for Linux, WSL, and Windows.
+Ask an agent with the skill installed to set up or repair the intended runtime, or to verify it without making changes.
 A person can follow the same steps, deciding the points that it leaves to the user.
 Use the `@nanonets/graft` package directly; upstream's recommended `trail init` writes agent files into repositories and user settings, which this skill avoids.
 
